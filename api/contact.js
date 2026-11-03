@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import nodemailer from "./_correo.js";
 
 // Este endpoint vive en un proyecto Vercel aparte del sitio (que se sigue
 // publicando como estático en GitHub Pages, en su dominio propio). Por eso
