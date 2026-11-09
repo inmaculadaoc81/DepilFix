@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var contactForm = document.getElementById('contact-form');
   var formStatus = document.getElementById('form-status');
+  var formLoadedAt = Date.now();
   if (contactForm) {
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -82,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function () {
       formStatus.textContent = 'Enviando consulta…';
       formStatus.removeAttribute('data-state');
 
-      var payload = Object.fromEntries(new FormData(contactForm).entries());
+      var payload = Object.assign(Object.fromEntries(new FormData(contactForm).entries()), { ts: formLoadedAt });
 
       fetch(CONTACT_API_URL, {
         method: 'POST',

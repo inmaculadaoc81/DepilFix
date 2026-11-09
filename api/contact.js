@@ -7,6 +7,8 @@ import nodemailer from "./_correo.js";
 // ALLOWED_ORIGIN.
 const ALLOWED_ORIGIN = 'https://www.reparaciondepiladoraslaser.com.es';
 
+const EMAIL_RE = /^[^\s@"(),:;<>[\]\\]+@[^\s@"(),:;<>[\]\\]+\.[a-z]{2,}$/i;
+
 const clean = (value, max = 2500) =>
   String(value ?? '')
     .replace(/[<>]/g, '')
@@ -61,6 +63,8 @@ export default async function handler(req, res) {
 
     const data = req.body || {};
     if (data.website) return res.status(200).json({ ok: true }); // honeypot
+    const ts = Number(data.ts);
+    if (!ts || Date.now() - ts < 2000) return res.status(200).json({ ok: true }); // trampa de tiempo
 
     const nombre = clean(data.nombre, 120);
     const telefono = clean(data.telefono, 40);
@@ -70,6 +74,9 @@ export default async function handler(req, res) {
 
     if (!nombre || !telefono || !email || !mensaje) {
       return res.status(400).json({ ok: false, code: 'INVALID_FORM_DATA' });
+    }
+    if (!EMAIL_RE.test(email)) {
+      return res.status(400).json({ ok: false, code: 'INVALID_EMAIL' });
     }
 
     const subject = 'Nueva consulta DepilFix';
